@@ -397,7 +397,17 @@ def load_model_from_bytes(model_bytes: bytes) -> YOLO:
     return YOLO(str(tmp_path))
 
 
-def get_model(uploaded_model) -> Optional[YOLO]:
+def get_model(uploaded_model, prefer_uploaded: bool = False) -> Optional[YOLO]:
+    """Load the active YOLO model.
+
+    prefer_uploaded=True restores the model-replacement workflow: the uploaded
+    .pt file is used even when models/basil_best.pt exists in the repository.
+    """
+    if prefer_uploaded:
+        if uploaded_model is not None:
+            return load_model_from_bytes(uploaded_model.getvalue())
+        return None
+
     default_model_path = find_default_model_path()
     if default_model_path is not None:
         return load_model_from_path(str(default_model_path))
@@ -723,14 +733,49 @@ with st.sidebar:
     st.header("Model")
     uploaded_model = None
     default_model_path = find_default_model_path()
+
+    model_modes = []
     if default_model_path is not None:
-        st.success(f"Loaded: {default_model_path.as_posix()}")
+        model_modes.append("기본 모델 사용")
+    model_modes.append("다른 .pt 모델 업로드")
+
+    model_mode = st.radio(
+        "사용할 YOLO 모델",
+        model_modes,
+        index=0,
+        horizontal=False,
+        key="model_mode",
+    )
+
+    if default_model_path is not None:
+        st.success(f"기본 모델: {default_model_path.as_posix()}")
     else:
-        st.info("모델을 자동으로 찾지 못했습니다. models/basil_best.pt 또는 앱 폴더 안의 models/basil_best.pt 위치를 확인하거나, 여기에서 .pt 모델을 업로드하세요.")
-        with st.expander("Model search paths", expanded=False):
-            for path in model_candidates():
-                st.code(path.as_posix())
-        uploaded_model = st.file_uploader("Upload basil_best.pt", type=["pt"], key="model_file")
+        st.info("기본 모델을 자동으로 찾지 못했습니다. .pt 모델을 직접 업로드하세요.")
+
+    if model_mode == "다른 .pt 모델 업로드":
+        uploaded_model = st.file_uploader(
+            "교체할 YOLO 모델(.pt)을 업로드하세요",
+            type=["pt"],
+            key="model_file",
+            help="업로드한 모델은 이 세션에서 우선 사용됩니다. GitHub repo의 기본 모델 파일은 바뀌지 않습니다.",
+        )
+        if uploaded_model is not None:
+            st.success(f"업로드 모델: {uploaded_model.name}")
+        else:
+            st.warning("업로드 모델을 선택하면 .pt 파일을 먼저 올려야 판독할 수 있습니다.")
+    else:
+        if default_model_path is None:
+            uploaded_model = st.file_uploader(
+                "YOLO 모델(.pt)을 업로드하세요",
+                type=["pt"],
+                key="model_file_fallback",
+            )
+        else:
+            st.caption("다른 모델을 시험하려면 위에서 '다른 .pt 모델 업로드'를 선택하세요.")
+
+    with st.expander("Model search paths", expanded=False):
+        for path in model_candidates():
+            st.code(path.as_posix())
 
     st.header("Detection")
     imgsz = st.select_slider("Image size", options=[640, 768, 960, 1024, 1280], value=1280)
@@ -748,7 +793,8 @@ with st.sidebar:
     second_font_px = st.slider("Candidate 2 font size", 24, 80, 48, 2)
     line_px = st.slider("Box line thickness", 4, 18, 8, 1)
 
-model = get_model(uploaded_model)
+prefer_uploaded_model = st.session_state.get("model_mode") == "다른 .pt 모델 업로드"
+model = get_model(uploaded_model, prefer_uploaded=prefer_uploaded_model)
 
 # ------------------------------------------------------------
 # Instrument header
