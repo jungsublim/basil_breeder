@@ -764,9 +764,9 @@ st.markdown(
         <span class="rig-tag">YOLO · phenotype readout</span>
         <span class="{status_cls}"><span class="led"></span>{status_txt}</span>
       </div>
-      <h1>AI Basil <span class="accent">Breeder</span></h1>
+      <h1>낼씨샘 AI Basil <span class="accent">Breeder</span></h1>
       <div class="rig-sub">바질 잎 사진을 판독해 품종을 예측하고, 확신도와 표현형 수치를 함께 보여줍니다.
-      정답을 맞히는 도구가 아니라, <b>AI가 무엇을 보고 · 얼마나 확신하며 · 무엇과 헷갈리는지</b> 읽는 계기입니다.</div>
+      AI가 추출한 표현형 데이터는 <b>좋은 부모를 고르고 후대를 선발하는</b> AI-assisted breeding의 출발점이 됩니다.</div>
       <div class="rig-meta">
         <span class="metachip">품종 <b>6</b></span>
         <span class="metachip">기후적응 육종 실습</span>
