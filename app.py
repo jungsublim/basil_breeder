@@ -766,7 +766,7 @@ st.markdown(
       </div>
       <h1>낼씨샘 AI Basil <span class="accent">Breeder</span></h1>
       <div class="rig-sub">바질 잎 사진을 판독해 품종을 예측하고, 확신도와 표현형 수치를 함께 보여줍니다.
-      AI가 추출한 표현형 데이터는 <b>좋은 부모를 고르고 후대를 선발하는</b> AI-assisted breeding의 출발점이 됩니다.</div>
+      <b>AI</b>가 추출한 표현형 데이터는 좋은 부모를 고르고 후대를 선발하는 <b>AI-assisted breeding</b>의 출발점이 됩니다.</div>
       <div class="rig-meta">
         <span class="metachip">품종 <b>6</b></span>
         <span class="metachip">기후적응 육종 실습</span>
